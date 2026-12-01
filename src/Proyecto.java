@@ -1,8 +1,32 @@
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.Scanner;
 
 public class Proyecto {
 
   static Scanner sc = new Scanner(System.in);
+
+  // Archivo
+  static final String ARCHIVO_CLIENTES = "clientes.txt";
+
+  // Declaracion de los arreglos
+  static final int MAX_CLIENTES = 50;
+  static int[] folios = new int[MAX_CLIENTES];
+  static String[] nombres = new String[MAX_CLIENTES];
+  static String[] telefonos = new String[MAX_CLIENTES];
+  static boolean[] tienePedido = new boolean[MAX_CLIENTES];
+  static double[] totales = new double[MAX_CLIENTES];
+  static String[] entregas = new String[MAX_CLIENTES];
+  static String[] formasPago = new String[MAX_CLIENTES];
+  static String[] fechasEntrega = new String[MAX_CLIENTES];
+
+  // Contadores
+  static int totalClientes = 0;
+  static int siguienteFolio = 1001;
 
   static double costoKilo = 18.00;
   static double costoDocenas = 90.00;
