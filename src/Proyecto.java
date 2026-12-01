@@ -49,6 +49,97 @@ public class Proyecto {
     }
   }
 
+  // Archivos
+
+  static void cargarClientes() {
+    File archivo = new File(ARCHIVO_CLIENTES);
+    try {
+      if (!archivo.exists()) {
+        archivo.createNewFile();
+        System.out.println("Archivo creado: " + ARCHIVO_CLIENTES);
+        return;
+      }
+      leerRegistrosArchivo(archivo);
+      System.out.println("Clientes cargados desde archivo: " + totalClientes);
+    } catch (IOException e) {
+      System.out.println("Error al cargar el archivo: " + e.getMessage());
+    }
+  }
+
+  static void leerRegistrosArchivo(File archivo) throws IOException {
+    BufferedReader br = null;
+    try {
+      br = new BufferedReader(new FileReader(archivo));
+      String linea;
+      while (totalClientes < MAX_CLIENTES && (linea = br.readLine()) != null) {
+        String limpia = linea.trim();
+        if (!limpia.isEmpty()) {
+          cargarLineaCliente(limpia);
+        }
+      }
+    } finally {
+      if (br != null) {
+        br.close();
+      }
+    }
+  }
+
+  static void cargarLineaCliente(String linea) {
+    String[] partes = linea.split(";");
+    if (partes.length != 8) {
+      return;
+    }
+    try {
+      int folio = Integer.parseInt(partes[0].trim());
+      folios[totalClientes] = folio;
+      nombres[totalClientes] = partes[1].trim();
+      telefonos[totalClientes] = partes[2].trim();
+      tienePedido[totalClientes] = Boolean.parseBoolean(partes[3].trim());
+      totales[totalClientes] = Double.parseDouble(partes[4].trim());
+      entregas[totalClientes] = partes[5].trim();
+      formasPago[totalClientes] = partes[6].trim();
+      fechasEntrega[totalClientes] = partes[7].trim();
+      totalClientes++;
+      if (folio >= siguienteFolio) {
+        siguienteFolio = folio + 1;
+      }
+    } catch (NumberFormatException e) {
+      System.out.println("Se omitio una linea con formato invalido.");
+    }
+  }
+
+  static void guardarClientes() {
+    PrintWriter pw = null;
+    try {
+      pw = new PrintWriter(new FileWriter(ARCHIVO_CLIENTES));
+      for (int i = 0; i < totalClientes; i++) {
+        pw.println(
+          folios[i] +
+            ";" +
+            nombres[i] +
+            ";" +
+            telefonos[i] +
+            ";" +
+            tienePedido[i] +
+            ";" +
+            totales[i] +
+            ";" +
+            entregas[i] +
+            ";" +
+            formasPago[i] +
+            ";" +
+            fechasEntrega[i]
+        );
+      }
+    } catch (IOException e) {
+      System.out.println("Error al guardar el archivo: " + e.getMessage());
+    } finally {
+      if (pw != null) {
+        pw.close();
+      }
+    }
+  }
+
   //Funciones del Menu
 
   static void mostrarMenuPrincipal(boolean hayCliente) {
