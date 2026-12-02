@@ -1,8 +1,32 @@
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.Scanner;
 
 public class Proyecto {
 
   static Scanner sc = new Scanner(System.in);
+
+  // Archivo
+  static final String ARCHIVO_CLIENTES = "clientes.txt";
+
+  // Declaracion de los arreglos
+  static final int MAX_CLIENTES = 50;
+  static int[] folios = new int[MAX_CLIENTES];
+  static String[] nombres = new String[MAX_CLIENTES];
+  static String[] telefonos = new String[MAX_CLIENTES];
+  static boolean[] tienePedido = new boolean[MAX_CLIENTES];
+  static double[] totales = new double[MAX_CLIENTES];
+  static String[] entregas = new String[MAX_CLIENTES];
+  static String[] formasPago = new String[MAX_CLIENTES];
+  static String[] fechasEntrega = new String[MAX_CLIENTES];
+
+  // Contadores
+  static int totalClientes = 0;
+  static int siguienteFolio = 1001;
 
   static double costoKilo = 18.00;
   static double costoDocenas = 90.00;
@@ -22,6 +46,240 @@ public class Proyecto {
       Thread.sleep(ms);
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
+    }
+  }
+
+  // Archivos
+
+  static void cargarClientes() {
+    File archivo = new File(ARCHIVO_CLIENTES);
+    try {
+      if (!archivo.exists()) {
+        archivo.createNewFile();
+        System.out.println("Archivo creado: " + ARCHIVO_CLIENTES);
+        return;
+      }
+      leerRegistrosArchivo(archivo);
+      System.out.println("Clientes cargados desde archivo: " + totalClientes);
+    } catch (IOException e) {
+      System.out.println("Error al cargar el archivo: " + e.getMessage());
+    }
+  }
+
+  static void leerRegistrosArchivo(File archivo) throws IOException {
+    BufferedReader br = null;
+    try {
+      br = new BufferedReader(new FileReader(archivo));
+      String linea;
+      while (totalClientes < MAX_CLIENTES && (linea = br.readLine()) != null) {
+        String limpia = linea.trim();
+        if (!limpia.isEmpty()) {
+          cargarLineaCliente(limpia);
+        }
+      }
+    } finally {
+      if (br != null) {
+        br.close();
+      }
+    }
+  }
+
+  static void cargarLineaCliente(String linea) {
+    String[] partes = linea.split(";");
+    if (partes.length != 8) {
+      return;
+    }
+    try {
+      int folio = Integer.parseInt(partes[0].trim());
+      folios[totalClientes] = folio;
+      nombres[totalClientes] = partes[1].trim();
+      telefonos[totalClientes] = partes[2].trim();
+      tienePedido[totalClientes] = Boolean.parseBoolean(partes[3].trim());
+      totales[totalClientes] = Double.parseDouble(partes[4].trim());
+      entregas[totalClientes] = partes[5].trim();
+      formasPago[totalClientes] = partes[6].trim();
+      fechasEntrega[totalClientes] = partes[7].trim();
+      totalClientes++;
+      if (folio >= siguienteFolio) {
+        siguienteFolio = folio + 1;
+      }
+    } catch (NumberFormatException e) {
+      System.out.println("Se omitio una linea con formato invalido.");
+    }
+  }
+
+  static void guardarClientes() {
+    PrintWriter pw = null;
+    try {
+      pw = new PrintWriter(new FileWriter(ARCHIVO_CLIENTES));
+      for (int i = 0; i < totalClientes; i++) {
+        pw.println(
+          folios[i] +
+            ";" +
+            nombres[i] +
+            ";" +
+            telefonos[i] +
+            ";" +
+            tienePedido[i] +
+            ";" +
+            totales[i] +
+            ";" +
+            entregas[i] +
+            ";" +
+            formasPago[i] +
+            ";" +
+            fechasEntrega[i]
+        );
+      }
+    } catch (IOException e) {
+      System.out.println("Error al guardar el archivo: " + e.getMessage());
+    } finally {
+      if (pw != null) {
+        pw.close();
+      }
+    }
+  }
+
+  // Ordenamiento (Burbuja) y búsqueda secuencial en arreglos paralelos
+
+  static void intercambiarTexto(String[] arreglo, int i, int j) {
+    String temp = arreglo[i];
+    arreglo[i] = arreglo[j];
+    arreglo[j] = temp;
+  }
+
+  static void intercambiarClientes(int i, int j) {
+    int tempFolio = folios[i];
+    folios[i] = folios[j];
+    folios[j] = tempFolio;
+
+    boolean tempPedido = tienePedido[i];
+    tienePedido[i] = tienePedido[j];
+    tienePedido[j] = tempPedido;
+
+    double tempTotal = totales[i];
+    totales[i] = totales[j];
+    totales[j] = tempTotal;
+
+    intercambiarTexto(nombres, i, j);
+    intercambiarTexto(telefonos, i, j);
+    intercambiarTexto(entregas, i, j);
+    intercambiarTexto(formasPago, i, j);
+    intercambiarTexto(fechasEntrega, i, j);
+  }
+
+  static void ordenarPorNombre() {
+    for (int i = 0; i < totalClientes - 1; i++) {
+      for (int j = 0; j < totalClientes - 1 - i; j++) {
+        if (nombres[j].compareToIgnoreCase(nombres[j + 1]) > 0) {
+          intercambiarClientes(j, j + 1);
+        }
+      }
+    }
+  }
+
+  static int buscarPorFolio(int folioBuscado) {
+    for (int i = 0; i < totalClientes; i++) {
+      if (folios[i] == folioBuscado) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  static int buscarPorNombre(String nombreBuscado) {
+    String buscado = nombreBuscado.trim().toLowerCase();
+    for (int i = 0; i < totalClientes; i++) {
+      if (nombres[i].toLowerCase().equals(buscado)) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  static int buscarPorTelefono(String telBuscado) {
+    String buscado = telBuscado.trim();
+    for (int i = 0; i < totalClientes; i++) {
+      if (telefonos[i].equals(buscado)) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  // Validación y lectura de entradas
+
+  static boolean esNombreValido(String texto) {
+    if (texto.length() < 2) {
+      return false;
+    }
+    boolean tieneLetra = false;
+    for (char c : texto.toCharArray()) {
+      if (Character.isLetter(c)) {
+        tieneLetra = true;
+      } else if (!Character.isWhitespace(c)) {
+        return false;
+      }
+    }
+    return tieneLetra;
+  }
+
+  static int leerFolio(String mensaje) {
+    while (true) {
+      System.out.print(mensaje);
+      String entrada = sc.nextLine().trim();
+      try {
+        int folio = Integer.parseInt(entrada);
+        if (folio >= 0) {
+          return folio;
+        }
+        System.out.println("El folio no puede ser negativo.");
+      } catch (NumberFormatException e) {
+        System.out.println("Folio invalido. Escriba solo numeros.");
+      }
+    }
+  }
+
+  static String leerNombreCliente(String mensaje) {
+    while (true) {
+      System.out.print(mensaje);
+      String entrada = sc.nextLine().trim();
+      if (entrada.isEmpty()) {
+        System.out.println("El nombre no puede estar vacio.");
+      } else if (entrada.equalsIgnoreCase("x")) {
+        return "x";
+      } else if (esNombreValido(entrada)) {
+        return entrada;
+      } else {
+        System.out.println("Use al menos 2 letras y solo letras o espacios.");
+      }
+    }
+  }
+
+  static String leerTelefonoCliente(String mensaje) {
+    while (true) {
+      System.out.print(mensaje);
+      String entrada = sc.nextLine().trim();
+      if (entrada.isEmpty()) {
+        System.out.println("El telefono no puede estar vacio.");
+      } else if (entrada.equals("0")) {
+        return "0";
+      } else if (entrada.matches("\\d{10}")) {
+        return entrada;
+      } else {
+        System.out.println("Numero invalido (debe tener 10 digitos).");
+      }
+    }
+  }
+
+  static String leerTextoNoVacio(String mensaje) {
+    while (true) {
+      System.out.print(mensaje);
+      String texto = sc.nextLine().trim().replace(";", "");
+      if (!texto.isEmpty()) {
+        return texto;
+      }
+      System.out.println("Este campo no puede estar vacio.");
     }
   }
 
@@ -275,6 +533,40 @@ public class Proyecto {
 
   static double calcularIva(double subtotalConDescuento) {
     return subtotalConDescuento * 0.16;
+  }
+
+  static void mostrarDatosCliente(int indice) {
+    System.out.println("\n--- CLIENTE ENCONTRADO ---");
+    System.out.println("Folio:            " + folios[indice]);
+    System.out.println("Nombre:           " + nombres[indice]);
+    System.out.println("Telefono:         " + telefonos[indice]);
+    if (tienePedido[indice]) {
+      System.out.println("Estado:           En proceso");
+      System.out.println("Tipo de entrega:  " + entregas[indice]);
+      System.out.println("Forma de pago:    " + formasPago[indice]);
+      System.out.println("Fecha de entrega: " + fechasEntrega[indice]);
+      System.out.printf("Total acumulado:  $%.2f\n", totales[indice]);
+    } else {
+      System.out.println("Estado:           Sin pedidos registrados.");
+    }
+  }
+
+  static void agregarRegistroCliente(String nombre, String telefono) {
+    folios[totalClientes] = siguienteFolio;
+    nombres[totalClientes] = nombre;
+    telefonos[totalClientes] = telefono;
+    tienePedido[totalClientes] = false;
+    totales[totalClientes] = 0.0;
+    entregas[totalClientes] = "N/A";
+    formasPago[totalClientes] = "N/A";
+    fechasEntrega[totalClientes] = "N/A";
+
+    System.out.println("\nCliente registrado con exito.");
+    System.out.println("Folio asignado: " + siguienteFolio);
+
+    totalClientes++;
+    siguienteFolio++;
+    guardarClientes();
   }
 
   public static void main(String[] args) {
