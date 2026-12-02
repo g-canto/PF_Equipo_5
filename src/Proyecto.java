@@ -207,6 +207,82 @@ public class Proyecto {
     return -1;
   }
 
+  // Validación y lectura de entradas
+
+  static boolean esNombreValido(String texto) {
+    if (texto.length() < 2) {
+      return false;
+    }
+    boolean tieneLetra = false;
+    for (char c : texto.toCharArray()) {
+      if (Character.isLetter(c)) {
+        tieneLetra = true;
+      } else if (!Character.isWhitespace(c)) {
+        return false;
+      }
+    }
+    return tieneLetra;
+  }
+
+  static int leerFolio(String mensaje) {
+    while (true) {
+      System.out.print(mensaje);
+      String entrada = sc.nextLine().trim();
+      try {
+        int folio = Integer.parseInt(entrada);
+        if (folio >= 0) {
+          return folio;
+        }
+        System.out.println("El folio no puede ser negativo.");
+      } catch (NumberFormatException e) {
+        System.out.println("Folio invalido. Escriba solo numeros.");
+      }
+    }
+  }
+
+  static String leerNombreCliente(String mensaje) {
+    while (true) {
+      System.out.print(mensaje);
+      String entrada = sc.nextLine().trim();
+      if (entrada.isEmpty()) {
+        System.out.println("El nombre no puede estar vacio.");
+      } else if (entrada.equalsIgnoreCase("x")) {
+        return "x";
+      } else if (esNombreValido(entrada)) {
+        return entrada;
+      } else {
+        System.out.println("Use al menos 2 letras y solo letras o espacios.");
+      }
+    }
+  }
+
+  static String leerTelefonoCliente(String mensaje) {
+    while (true) {
+      System.out.print(mensaje);
+      String entrada = sc.nextLine().trim();
+      if (entrada.isEmpty()) {
+        System.out.println("El telefono no puede estar vacio.");
+      } else if (entrada.equals("0")) {
+        return "0";
+      } else if (entrada.matches("\\d{10}")) {
+        return entrada;
+      } else {
+        System.out.println("Numero invalido (debe tener 10 digitos).");
+      }
+    }
+  }
+
+  static String leerTextoNoVacio(String mensaje) {
+    while (true) {
+      System.out.print(mensaje);
+      String texto = sc.nextLine().trim().replace(";", "");
+      if (!texto.isEmpty()) {
+        return texto;
+      }
+      System.out.println("Este campo no puede estar vacio.");
+    }
+  }
+
   //Funciones del Menu
 
   static void mostrarMenuPrincipal(boolean hayCliente) {
