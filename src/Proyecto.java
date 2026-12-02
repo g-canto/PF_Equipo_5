@@ -535,6 +535,40 @@ public class Proyecto {
     return subtotalConDescuento * 0.16;
   }
 
+  static void mostrarDatosCliente(int indice) {
+    System.out.println("\n--- CLIENTE ENCONTRADO ---");
+    System.out.println("Folio:            " + folios[indice]);
+    System.out.println("Nombre:           " + nombres[indice]);
+    System.out.println("Telefono:         " + telefonos[indice]);
+    if (tienePedido[indice]) {
+      System.out.println("Estado:           En proceso");
+      System.out.println("Tipo de entrega:  " + entregas[indice]);
+      System.out.println("Forma de pago:    " + formasPago[indice]);
+      System.out.println("Fecha de entrega: " + fechasEntrega[indice]);
+      System.out.printf("Total acumulado:  $%.2f\n", totales[indice]);
+    } else {
+      System.out.println("Estado:           Sin pedidos registrados.");
+    }
+  }
+
+  static void agregarRegistroCliente(String nombre, String telefono) {
+    folios[totalClientes] = siguienteFolio;
+    nombres[totalClientes] = nombre;
+    telefonos[totalClientes] = telefono;
+    tienePedido[totalClientes] = false;
+    totales[totalClientes] = 0.0;
+    entregas[totalClientes] = "N/A";
+    formasPago[totalClientes] = "N/A";
+    fechasEntrega[totalClientes] = "N/A";
+
+    System.out.println("\nCliente registrado con exito.");
+    System.out.println("Folio asignado: " + siguienteFolio);
+
+    totalClientes++;
+    siguienteFolio++;
+    guardarClientes();
+  }
+
   public static void main(String[] args) {
     int opcionMenu, opcionPedido, opcionConsulta;
     String nombre = "",
