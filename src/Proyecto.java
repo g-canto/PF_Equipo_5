@@ -140,6 +140,73 @@ public class Proyecto {
     }
   }
 
+  // Ordenamiento (Burbuja) y búsqueda secuencial en arreglos paralelos
+
+  static void intercambiarTexto(String[] arreglo, int i, int j) {
+    String temp = arreglo[i];
+    arreglo[i] = arreglo[j];
+    arreglo[j] = temp;
+  }
+
+  static void intercambiarClientes(int i, int j) {
+    int tempFolio = folios[i];
+    folios[i] = folios[j];
+    folios[j] = tempFolio;
+
+    boolean tempPedido = tienePedido[i];
+    tienePedido[i] = tienePedido[j];
+    tienePedido[j] = tempPedido;
+
+    double tempTotal = totales[i];
+    totales[i] = totales[j];
+    totales[j] = tempTotal;
+
+    intercambiarTexto(nombres, i, j);
+    intercambiarTexto(telefonos, i, j);
+    intercambiarTexto(entregas, i, j);
+    intercambiarTexto(formasPago, i, j);
+    intercambiarTexto(fechasEntrega, i, j);
+  }
+
+  static void ordenarPorNombre() {
+    for (int i = 0; i < totalClientes - 1; i++) {
+      for (int j = 0; j < totalClientes - 1 - i; j++) {
+        if (nombres[j].compareToIgnoreCase(nombres[j + 1]) > 0) {
+          intercambiarClientes(j, j + 1);
+        }
+      }
+    }
+  }
+
+  static int buscarPorFolio(int folioBuscado) {
+    for (int i = 0; i < totalClientes; i++) {
+      if (folios[i] == folioBuscado) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  static int buscarPorNombre(String nombreBuscado) {
+    String buscado = nombreBuscado.trim().toLowerCase();
+    for (int i = 0; i < totalClientes; i++) {
+      if (nombres[i].toLowerCase().equals(buscado)) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  static int buscarPorTelefono(String telBuscado) {
+    String buscado = telBuscado.trim();
+    for (int i = 0; i < totalClientes; i++) {
+      if (telefonos[i].equals(buscado)) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
   //Funciones del Menu
 
   static void mostrarMenuPrincipal(boolean hayCliente) {
