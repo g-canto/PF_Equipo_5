@@ -12,6 +12,7 @@ public class Proyecto {
 
   // Archivo
   static final String ARCHIVO_CLIENTES = "clientes.txt";
+
   // Arreglos para simplificar
   static final String[] SERVICIOS = {
     "Lavado por Kilo (Ropa diaria)",
@@ -316,6 +317,101 @@ public class Proyecto {
       System.out.println("Este campo no puede estar vacio.");
     }
   }
+
+  static boolean esFechaValida(String fecha) {
+    if (!fecha.matches("\\d{2}/\\d{2}/\\d{4}")) {
+      return false;
+    }
+    String[] partes = fecha.split("/");
+    int dia = Integer.parseInt(partes[0]);
+    int mes = Integer.parseInt(partes[1]);
+    int anio = Integer.parseInt(partes[2]);
+    if (mes < 1 || mes > 12 || anio < 2020) {
+      return false;
+    }
+    return dia >= 1 && dia <= DIAS_MES[mes - 1];
+  }
+
+  static int leerEnteroEnRango(String mensaje, int minimo, int maximo) {
+    while (true) {
+      System.out.print(mensaje);
+      String entrada = sc.nextLine().trim();
+      try {
+        int valor = Integer.parseInt(entrada);
+        if (valor >= minimo && valor <= maximo) {
+          return valor;
+        }
+        System.out.println(
+          "Opcion fuera de rango (" + minimo + "-" + maximo + ")."
+        );
+      } catch (NumberFormatException e) {
+        System.out.println("Entrada invalida. Escriba solo numeros enteros.");
+      }
+    }
+  }
+
+  static int leerEnteroPositivo(String mensaje) {
+    while (true) {
+      System.out.print(mensaje);
+      String entrada = sc.nextLine().trim();
+      try {
+        int valor = Integer.parseInt(entrada);
+        if (valor <= 0) {
+          throw new IllegalArgumentException("debe ser mayor a 0.");
+        }
+        return valor;
+      } catch (NumberFormatException e) {
+        System.out.println("Entrada invalida. Escriba solo numeros enteros.");
+      } catch (IllegalArgumentException e) {
+        System.out.println("Cantidad invalida: " + e.getMessage());
+      }
+    }
+  }
+
+  static double leerDecimalPositivo(String mensaje) {
+    while (true) {
+      System.out.print(mensaje);
+      String entrada = sc.nextLine().trim();
+      try {
+        double valor = Double.parseDouble(entrada);
+        if (valor <= 0) {
+          throw new IllegalArgumentException("debe ser mayor a 0.");
+        }
+        return valor;
+      } catch (NumberFormatException e) {
+        System.out.println("Entrada invalida. Escriba un numero valido.");
+      } catch (IllegalArgumentException e) {
+        System.out.println("Cantidad invalida: " + e.getMessage());
+      }
+    }
+  }
+   static String leerFecha(String mensaje) {
+    while (true) {
+      System.out.print(mensaje);
+      String fecha = sc.nextLine().trim();
+      if (esFechaValida(fecha)) {
+        return fecha;
+      }
+      System.out.println(
+        "Fecha invalida. Use el formato DD/MM/AAAA (ej. 19/10/2026)."
+      );
+    }
+  }
+
+  static boolean leerConfirmacion(String mensaje) {
+    while (true) {
+      System.out.print(mensaje);
+      String respuesta = sc.nextLine().trim().toLowerCase();
+      if (respuesta.equals("s")) {
+        return true;
+      }
+      if (respuesta.equals("n")) {
+        return false;
+      }
+      System.out.println("Responda 's' para si o 'n' para no.");
+    }
+  }
+
 
   //Funciones del Menu
 
