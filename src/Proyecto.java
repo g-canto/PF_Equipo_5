@@ -12,6 +12,40 @@ public class Proyecto {
 
   // Archivo
   static final String ARCHIVO_CLIENTES = "clientes.txt";
+  // Arreglos para simplificar
+  static final String[] SERVICIOS = {
+    "Lavado por Kilo (Ropa diaria)",
+    "Lavado y planchado por docena",
+    "Planchado Express por pieza",
+    "Tintoreria / Ropa delicada",
+    "Edredones / Cobijas Grandes",
+  };
+  static final String[] UNIDADES = { "kg", "dz", "pz", "pz", "pz" };
+  static final double[] TARIFAS = { 18.00, 90.00, 10.00, 75.00, 85.00 };
+  static final String[] FORMAS_PAGO = {
+    "Efectivo",
+    "Tarjeta",
+    "Transferencia",
+  };
+  static final int[] DIAS_MES = {
+    31,
+    28,
+    31,
+    30,
+    31,
+    30,
+    31,
+    31,
+    30,
+    31,
+    30,
+    31,
+  };
+
+  // Impuestos y descuentos
+  static final String CODIGO_DESCUENTO = "FINCUATRI";
+  static final double TASA_DESCUENTO = 0.10;
+  static final double TASA_IVA = 0.16;
 
   // Declaracion de los arreglos
   static final int MAX_CLIENTES = 50;
