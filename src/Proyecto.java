@@ -411,6 +411,50 @@ public class Proyecto {
       System.out.println("Responda 's' para si o 'n' para no.");
     }
   }
+ static boolean validarCodigoDescuento() {
+    while (true) {
+      System.out.print("Ingrese el codigo de descuento (x para cancelar): ");
+      String codigo = sc.nextLine().trim();
+      if (codigo.isEmpty()) {
+        System.out.println("El codigo no puede estar vacio.");
+      } else if (codigo.equalsIgnoreCase("x")) {
+        System.out.println("Continuando sin descuento.");
+        return false;
+      } else if (codigo.equalsIgnoreCase(CODIGO_DESCUENTO)) {
+        System.out.println("Codigo valido. 10% de descuento aplicado.");
+        return true;
+      } else {
+        System.out.println(
+          "Codigo invalido. Intente de nuevo o escriba 'x' para cancelar."
+        );
+      }
+    }
+  }
+
+  static String leerTipoEntrega() {
+    System.out.println("Tipo de entrega: 1. Mostrador | 2. Domicilio");
+    int tipo = leerEnteroEnRango("Seleccione tipo de entrega (1-2): ", 1, 2);
+    if (tipo == 1) {
+      return "Mostrador";
+    }
+    String direccion = leerTextoNoVacio("Ingrese direccion de entrega: ");
+    return "Domicilio (" + direccion + ")";
+  }
+
+  static String leerFormaPago() {
+    System.out.println(
+      "Forma de pago: 1. Efectivo | 2. Tarjeta | 3. Transferencia"
+    );
+    int opcion = leerEnteroEnRango("Seleccione forma de pago (1-3): ", 1, 3);
+    return FORMAS_PAGO[opcion - 1];
+  }
+
+  static boolean preguntarCupon() {
+    if (leerConfirmacion("¿Cuenta con codigo de descuento? (s/n): ")) {
+      return validarCodigoDescuento();
+    }
+    return false;
+  }
 
 
   //Funciones del Menu
