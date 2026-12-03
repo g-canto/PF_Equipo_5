@@ -513,6 +513,121 @@ public class Proyecto {
     System.out.println("5. Regresar al menu principal");
     imprimirSeparador('-', 46);
   }
+   static void mostrarEncabezadoTicket(
+    int indice,
+    String prendas,
+    String entrega,
+    String pago,
+    String fechaRec,
+    String fechaEnt
+  ) {
+    System.out.println();
+    imprimirSeparador('=', 50);
+    System.out.println("            - B U B B L E S O F T -");
+    System.out.println("                TICKET DE COMPRA");
+    imprimirSeparador('=', 50);
+    System.out.println("Folio:           " + folios[indice]);
+    System.out.println("Cliente:         " + nombres[indice]);
+    System.out.println("Telefono:        " + telefonos[indice]);
+    System.out.println("Tipo de prendas: " + prendas);
+    System.out.println("Tipo de entrega: " + entrega);
+    System.out.println("Forma de pago:   " + pago);
+    System.out.println("Fecha recepcion: " + fechaRec);
+    System.out.println("Fecha entrega:   " + fechaEnt + " (24 hrs)");
+    imprimirSeparador('-', 50);
+    System.out.println("DETALLE DEL PEDIDO:");
+  }
+
+  static void mostrarDetalleServicios(double[] cantidades) {
+    for (int i = 0; i < cantidades.length; i++) {
+      if (cantidades[i] > 0) {
+        double importe = cantidades[i] * TARIFAS[i];
+        if (i == 0) {
+          System.out.printf(
+            "- %s (%.2f %s): $%.2f\n",
+            SERVICIOS[i],
+            cantidades[i],
+            UNIDADES[i],
+            importe
+          );
+        } else {
+          System.out.printf(
+            "- %s (%.0f %s): $%.2f\n",
+            SERVICIOS[i],
+            cantidades[i],
+            UNIDADES[i],
+            importe
+          );
+        }
+      }
+    }
+  }
+
+  static void mostrarTotalesTicket(
+    double subtotal,
+    double descuento,
+    double iva,
+    double totalPagar,
+    boolean tieneCupon
+  ) {
+    imprimirSeparador('-', 50);
+    System.out.printf("Subtotal:                    $%.2f\n", subtotal);
+    if (tieneCupon) {
+      System.out.printf(
+        "Descuento (%s - 10%%): -$%.2f\n",
+        CODIGO_DESCUENTO,
+        descuento
+      );
+    } else {
+      System.out.printf("Descuento (0%%):             -$%.2f\n", descuento);
+    }
+    System.out.printf("IVA (16%%):                   $%.2f\n", iva);
+    System.out.printf("TOTAL A PAGAR:               $%.2f\n", totalPagar);
+    imprimirSeparador('=', 50);
+    System.out.println("           ¡GRACIAS POR SU COMPRA!");
+    System.out.println("      Sus prendas estaran listas en 24 hrs");
+    imprimirSeparador('=', 50);
+  }
+
+  static void mostrarDatosCliente(int indice) {
+    System.out.println("\n--- CLIENTE ENCONTRADO ---");
+    System.out.println("Folio:            " + folios[indice]);
+    System.out.println("Nombre:           " + nombres[indice]);
+    System.out.println("Telefono:         " + telefonos[indice]);
+    if (tienePedido[indice]) {
+      System.out.println("Estado:           En proceso");
+      System.out.println("Tipo de entrega:  " + entregas[indice]);
+      System.out.println("Forma de pago:    " + formasPago[indice]);
+      System.out.println("Fecha de entrega: " + fechasEntrega[indice]);
+      System.out.printf("Total acumulado:  $%.2f\n", totales[indice]);
+    } else {
+      System.out.println("Estado:           Sin pedidos registrados.");
+    }
+  }
+
+  static void mostrarDirectorioOrdenado() {
+    ordenarPorNombre();
+    System.out.println("\nDIRECTORIO DE CLIENTES (ORDENADO A-Z)");
+    imprimirSeparador('=', 74);
+    for (int i = 0; i < totalClientes; i++) {
+      String estado = "Sin pedido";
+      if (tienePedido[i]) {
+        estado = String.format(
+          "En proceso ($%.2f | Entrega: %s)",
+          totales[i],
+          fechasEntrega[i]
+        );
+      }
+      System.out.printf(
+        "Folio: %d | Nombre: %-18s | Tel: %s | %s\n",
+        folios[i],
+        nombres[i],
+        telefonos[i],
+        estado
+      );
+    }
+    imprimirSeparador('=', 74);
+  }
 
   static void mostrarTicket(
     String nombre,
@@ -715,21 +830,7 @@ public class Proyecto {
     return subtotalConDescuento * 0.16;
   }
 
-  static void mostrarDatosCliente(int indice) {
-    System.out.println("\n--- CLIENTE ENCONTRADO ---");
-    System.out.println("Folio:            " + folios[indice]);
-    System.out.println("Nombre:           " + nombres[indice]);
-    System.out.println("Telefono:         " + telefonos[indice]);
-    if (tienePedido[indice]) {
-      System.out.println("Estado:           En proceso");
-      System.out.println("Tipo de entrega:  " + entregas[indice]);
-      System.out.println("Forma de pago:    " + formasPago[indice]);
-      System.out.println("Fecha de entrega: " + fechasEntrega[indice]);
-      System.out.printf("Total acumulado:  $%.2f\n", totales[indice]);
-    } else {
-      System.out.println("Estado:           Sin pedidos registrados.");
-    }
-  }
+
 
   static void agregarRegistroCliente(String nombre, String telefono) {
     folios[totalClientes] = siguienteFolio;
@@ -1096,6 +1197,7 @@ public class Proyecto {
               default:
                 break;
             }
+            
           } while (opcionConsulta != 4);
           break;
         case 5:
