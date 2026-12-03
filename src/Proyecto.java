@@ -747,6 +747,65 @@ public class Proyecto {
     guardarClientes();
   }
 
+ static void mostrarDetalleServicios(double[] cantidades) {
+    for (int i = 0; i < cantidades.length; i++) {
+      if (cantidades[i] > 0) {
+        double importe = cantidades[i] * TARIFAS[i];
+        if (i == 0) {
+          System.out.printf(
+            "- %s (%.2f %s): $%.2f\n",
+            SERVICIOS[i],
+            cantidades[i],
+            UNIDADES[i],
+            importe
+          );
+        } else {
+          System.out.printf(
+            "- %s (%.0f %s): $%.2f\n",
+            SERVICIOS[i],
+            cantidades[i],
+            UNIDADES[i],
+            importe
+          );
+        }
+      }
+    }
+  }
+ static void agregarServicio(int opcion, double[] cantidades) {
+    int pos = opcion - 1;
+    if (pos == 0) {
+      cantidades[pos] += leerDecimalPositivo("Ingrese los kilos de ropa: ");
+    } else {
+      cantidades[pos] += leerEnteroPositivo(
+        "Ingrese la cantidad (" + UNIDADES[pos] + "): "
+      );
+    }
+    System.out.println("Servicio agregado al carrito.");
+  }
+  static int confirmarPedido(
+    int indice,
+    double totalPedido,
+    String entrega,
+    String pago,
+    String fechaEnt
+  ) {
+    System.out.println("1. Confirmar pago y finalizar");
+    System.out.println("2. Modificar pedido");
+    System.out.println("3. Cancelar pedido");
+    int decision = leerEnteroEnRango("Seleccione una opcion (1-3): ", 1, 3);
+    if (decision == 1) {
+      totales[indice] += totalPedido;
+      tienePedido[indice] = true;
+      entregas[indice] = entrega;
+      formasPago[indice] = pago;
+      fechasEntrega[indice] = fechaEnt;
+      guardarClientes();
+      System.out.println("Pedido confirmado y guardado.");
+    } else if (decision == 3) {
+      System.out.println("Pedido cancelado.");
+    }
+    return decision;
+  }
   public static void main(String[] args) {
     int opcionMenu, opcionPedido, opcionConsulta;
     String nombre = "",
