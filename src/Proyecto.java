@@ -504,12 +504,14 @@ public class Proyecto {
   }
 
   static void mostrarMenuConsulta() {
-    System.out.println("Consultar estado de pedido");
-    System.out.println("1. Por folio de consulta");
+    System.out.println("\nCONSULTAR ESTADO DE PEDIDO");
+    imprimirSeparador('-', 46);
+    System.out.println("1. Por Folio de consulta");
     System.out.println("2. Por Nombre del Cliente");
     System.out.println("3. Por Numero de Telefono");
-    System.out.println("4. Salir");
-    System.out.print("Seleccione una opcion del (1-4): ");
+    System.out.println("4. Ver directorio de clientes (Ordenado A-Z)");
+    System.out.println("5. Regresar al menu principal");
+    imprimirSeparador('-', 46);
   }
 
   static void mostrarTicket(
@@ -805,6 +807,56 @@ public class Proyecto {
       System.out.println("Pedido cancelado.");
     }
     return decision;
+  }
+    static void imprimirSeparador(char caracter, int longitud) {
+    for (int i = 0; i < longitud; i++) {
+      System.out.print(caracter);
+    }
+    System.out.println();
+  }
+
+  static void esperarEnter() {
+    System.out.print("\nPresione Enter para continuar...");
+    sc.nextLine();
+  }
+
+  static void mostrarMenuPrincipal() {
+    System.out.println();
+    imprimirSeparador('=', 46);
+    System.out.println("           - B U B B L E S O F T -");
+    System.out.println(
+      " Clientes registrados: " + totalClientes + "/" + MAX_CLIENTES
+    );
+    imprimirSeparador('-', 46);
+    System.out.println("1. Registrar Nuevo Cliente");
+    System.out.println("2. Nuevo Pedido");
+    System.out.println("3. Catalogo de Tarifas y Servicios");
+    System.out.println("4. Consultar Estado de Pedido");
+    System.out.println("5. Salir");
+    imprimirSeparador('-', 46);
+  }
+
+  static void mostrarCatalogoServicios() {
+    for (int i = 0; i < SERVICIOS.length; i++) {
+      System.out.printf(
+        "%d. %-32s $%.2f/%s\n",
+        (i + 1),
+        SERVICIOS[i],
+        TARIFAS[i],
+        UNIDADES[i]
+      );
+    }
+  }
+
+  static void mostrarMenuPedido(int indice) {
+    System.out.println("\nREGISTRO DE NUEVO PEDIDO");
+    System.out.println(
+      "Folio: " + folios[indice] + " | Cliente: " + nombres[indice]
+    );
+    imprimirSeparador('-', 48);
+    mostrarCatalogoServicios();
+    System.out.println("6. Terminar pedido y generar ticket");
+    imprimirSeparador('-', 48);
   }
   public static void main(String[] args) {
     int opcionMenu, opcionPedido, opcionConsulta;
