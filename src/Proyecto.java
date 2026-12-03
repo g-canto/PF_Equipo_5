@@ -13,6 +13,41 @@ public class Proyecto {
   // Archivo
   static final String ARCHIVO_CLIENTES = "clientes.txt";
 
+  // Arreglos para simplificar
+  static final String[] SERVICIOS = {
+    "Lavado por Kilo (Ropa diaria)",
+    "Lavado y planchado por docena",
+    "Planchado Express por pieza",
+    "Tintoreria / Ropa delicada",
+    "Edredones / Cobijas Grandes",
+  };
+  static final String[] UNIDADES = { "kg", "dz", "pz", "pz", "pz" };
+  static final double[] TARIFAS = { 18.00, 90.00, 10.00, 75.00, 85.00 };
+  static final String[] FORMAS_PAGO = {
+    "Efectivo",
+    "Tarjeta",
+    "Transferencia",
+  };
+  static final int[] DIAS_MES = {
+    31,
+    28,
+    31,
+    30,
+    31,
+    30,
+    31,
+    31,
+    30,
+    31,
+    30,
+    31,
+  };
+
+  // Impuestos y descuentos
+  static final String CODIGO_DESCUENTO = "FINCUATRI";
+  static final double TASA_DESCUENTO = 0.10;
+  static final double TASA_IVA = 0.16;
+
   // Declaracion de los arreglos
   static final int MAX_CLIENTES = 50;
   static int[] folios = new int[MAX_CLIENTES];
@@ -283,6 +318,145 @@ public class Proyecto {
     }
   }
 
+  static boolean esFechaValida(String fecha) {
+    if (!fecha.matches("\\d{2}/\\d{2}/\\d{4}")) {
+      return false;
+    }
+    String[] partes = fecha.split("/");
+    int dia = Integer.parseInt(partes[0]);
+    int mes = Integer.parseInt(partes[1]);
+    int anio = Integer.parseInt(partes[2]);
+    if (mes < 1 || mes > 12 || anio < 2020) {
+      return false;
+    }
+    return dia >= 1 && dia <= DIAS_MES[mes - 1];
+  }
+
+  static int leerEnteroEnRango(String mensaje, int minimo, int maximo) {
+    while (true) {
+      System.out.print(mensaje);
+      String entrada = sc.nextLine().trim();
+      try {
+        int valor = Integer.parseInt(entrada);
+        if (valor >= minimo && valor <= maximo) {
+          return valor;
+        }
+        System.out.println(
+          "Opcion fuera de rango (" + minimo + "-" + maximo + ")."
+        );
+      } catch (NumberFormatException e) {
+        System.out.println("Entrada invalida. Escriba solo numeros enteros.");
+      }
+    }
+  }
+
+  static int leerEnteroPositivo(String mensaje) {
+    while (true) {
+      System.out.print(mensaje);
+      String entrada = sc.nextLine().trim();
+      try {
+        int valor = Integer.parseInt(entrada);
+        if (valor <= 0) {
+          throw new IllegalArgumentException("debe ser mayor a 0.");
+        }
+        return valor;
+      } catch (NumberFormatException e) {
+        System.out.println("Entrada invalida. Escriba solo numeros enteros.");
+      } catch (IllegalArgumentException e) {
+        System.out.println("Cantidad invalida: " + e.getMessage());
+      }
+    }
+  }
+
+  static double leerDecimalPositivo(String mensaje) {
+    while (true) {
+      System.out.print(mensaje);
+      String entrada = sc.nextLine().trim();
+      try {
+        double valor = Double.parseDouble(entrada);
+        if (valor <= 0) {
+          throw new IllegalArgumentException("debe ser mayor a 0.");
+        }
+        return valor;
+      } catch (NumberFormatException e) {
+        System.out.println("Entrada invalida. Escriba un numero valido.");
+      } catch (IllegalArgumentException e) {
+        System.out.println("Cantidad invalida: " + e.getMessage());
+      }
+    }
+  }
+   static String leerFecha(String mensaje) {
+    while (true) {
+      System.out.print(mensaje);
+      String fecha = sc.nextLine().trim();
+      if (esFechaValida(fecha)) {
+        return fecha;
+      }
+      System.out.println(
+        "Fecha invalida. Use el formato DD/MM/AAAA (ej. 19/10/2026)."
+      );
+    }
+  }
+
+  static boolean leerConfirmacion(String mensaje) {
+    while (true) {
+      System.out.print(mensaje);
+      String respuesta = sc.nextLine().trim().toLowerCase();
+      if (respuesta.equals("s")) {
+        return true;
+      }
+      if (respuesta.equals("n")) {
+        return false;
+      }
+      System.out.println("Responda 's' para si o 'n' para no.");
+    }
+  }
+ static boolean validarCodigoDescuento() {
+    while (true) {
+      System.out.print("Ingrese el codigo de descuento (x para cancelar): ");
+      String codigo = sc.nextLine().trim();
+      if (codigo.isEmpty()) {
+        System.out.println("El codigo no puede estar vacio.");
+      } else if (codigo.equalsIgnoreCase("x")) {
+        System.out.println("Continuando sin descuento.");
+        return false;
+      } else if (codigo.equalsIgnoreCase(CODIGO_DESCUENTO)) {
+        System.out.println("Codigo valido. 10% de descuento aplicado.");
+        return true;
+      } else {
+        System.out.println(
+          "Codigo invalido. Intente de nuevo o escriba 'x' para cancelar."
+        );
+      }
+    }
+  }
+
+  static String leerTipoEntrega() {
+    System.out.println("Tipo de entrega: 1. Mostrador | 2. Domicilio");
+    int tipo = leerEnteroEnRango("Seleccione tipo de entrega (1-2): ", 1, 2);
+    if (tipo == 1) {
+      return "Mostrador";
+    }
+    String direccion = leerTextoNoVacio("Ingrese direccion de entrega: ");
+    return "Domicilio (" + direccion + ")";
+  }
+
+  static String leerFormaPago() {
+    System.out.println(
+      "Forma de pago: 1. Efectivo | 2. Tarjeta | 3. Transferencia"
+    );
+    int opcion = leerEnteroEnRango("Seleccione forma de pago (1-3): ", 1, 3);
+    return FORMAS_PAGO[opcion - 1];
+  }
+
+  static boolean preguntarCupon() {
+    if (leerConfirmacion("¿Cuenta con codigo de descuento? (s/n): ")) {
+      return validarCodigoDescuento();
+    }
+    return false;
+  }
+
+
   //Funciones del Menu
 
   static void mostrarMenuPrincipal(boolean hayCliente) {
@@ -498,38 +672,42 @@ public class Proyecto {
     );
   }
 
-  static double calcularSubtotalAdicional(
-    double pesoAdi,
-    int numDocenasAdi,
-    int piezasPlanchadoAdi,
-    int piezasDelicadasAdi,
-    int numEdredonesCobijasAdi
-  ) {
-    double subtotalPorKiloAdi = pesoAdi * costoKilo;
-    double subtotalPorDocenaAdi = numDocenasAdi * costoDocenas;
-    double subtotalPlanchadoExpressAdi = piezasPlanchadoAdi * costoPlanchado;
-    double subtotalDelicadosAdi = piezasDelicadasAdi * costoPzDelicada;
-    double subtotalEdredonCobijaAdi =
-      numEdredonesCobijasAdi * costoEdredonesCobijas;
-
-    return (
-      subtotalPorKiloAdi +
-      subtotalPorDocenaAdi +
-      subtotalPlanchadoExpressAdi +
-      subtotalDelicadosAdi +
-      subtotalEdredonCobijaAdi
-    );
-  }
-
-  static double calcularDescuento(double subtotal, boolean cupon) {
-    double descuento = 0;
-
-    if (cupon) {
-      descuento = subtotal * 0.10;
+  static double calcularSubtotal(double[] cantidades) {
+    double subtotal = 0;
+    for (int i = 0; i < cantidades.length; i++) {
+      subtotal += cantidades[i] * TARIFAS[i];
     }
-
-    return descuento;
+    return subtotal;
   }
+
+  static double calcularDescuento(double subtotal, boolean tieneCupon) {
+    if (tieneCupon) {
+      return subtotal * TASA_DESCUENTO;
+    }
+    return 0;
+  }
+
+  static double calcularIva(double subtotal, double descuento) {
+    double subtotalConDescuento = subtotal - descuento;
+    return subtotalConDescuento * TASA_IVA;
+  }
+
+  static String calcularFechaEntrega(String fechaRecepcion) {
+    String[] partes = fechaRecepcion.split("/");
+    int dia = Integer.parseInt(partes[0]) + 1;
+    int mes = Integer.parseInt(partes[1]);
+    int anio = Integer.parseInt(partes[2]);
+    if (dia > DIAS_MES[mes - 1]) {
+      dia = 1;
+      mes++;
+      if (mes > 12) {
+        mes = 1;
+        anio++;
+      }
+    }
+    return String.format("%02d/%02d/%04d", dia, mes, anio);
+  }
+
 
   static double calcularIva(double subtotalConDescuento) {
     return subtotalConDescuento * 0.16;
@@ -569,6 +747,65 @@ public class Proyecto {
     guardarClientes();
   }
 
+ static void mostrarDetalleServicios(double[] cantidades) {
+    for (int i = 0; i < cantidades.length; i++) {
+      if (cantidades[i] > 0) {
+        double importe = cantidades[i] * TARIFAS[i];
+        if (i == 0) {
+          System.out.printf(
+            "- %s (%.2f %s): $%.2f\n",
+            SERVICIOS[i],
+            cantidades[i],
+            UNIDADES[i],
+            importe
+          );
+        } else {
+          System.out.printf(
+            "- %s (%.0f %s): $%.2f\n",
+            SERVICIOS[i],
+            cantidades[i],
+            UNIDADES[i],
+            importe
+          );
+        }
+      }
+    }
+  }
+ static void agregarServicio(int opcion, double[] cantidades) {
+    int pos = opcion - 1;
+    if (pos == 0) {
+      cantidades[pos] += leerDecimalPositivo("Ingrese los kilos de ropa: ");
+    } else {
+      cantidades[pos] += leerEnteroPositivo(
+        "Ingrese la cantidad (" + UNIDADES[pos] + "): "
+      );
+    }
+    System.out.println("Servicio agregado al carrito.");
+  }
+  static int confirmarPedido(
+    int indice,
+    double totalPedido,
+    String entrega,
+    String pago,
+    String fechaEnt
+  ) {
+    System.out.println("1. Confirmar pago y finalizar");
+    System.out.println("2. Modificar pedido");
+    System.out.println("3. Cancelar pedido");
+    int decision = leerEnteroEnRango("Seleccione una opcion (1-3): ", 1, 3);
+    if (decision == 1) {
+      totales[indice] += totalPedido;
+      tienePedido[indice] = true;
+      entregas[indice] = entrega;
+      formasPago[indice] = pago;
+      fechasEntrega[indice] = fechaEnt;
+      guardarClientes();
+      System.out.println("Pedido confirmado y guardado.");
+    } else if (decision == 3) {
+      System.out.println("Pedido cancelado.");
+    }
+    return decision;
+  }
   public static void main(String[] args) {
     int opcionMenu, opcionPedido, opcionConsulta;
     String nombre = "",
