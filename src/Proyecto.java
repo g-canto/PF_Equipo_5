@@ -672,38 +672,42 @@ public class Proyecto {
     );
   }
 
-  static double calcularSubtotalAdicional(
-    double pesoAdi,
-    int numDocenasAdi,
-    int piezasPlanchadoAdi,
-    int piezasDelicadasAdi,
-    int numEdredonesCobijasAdi
-  ) {
-    double subtotalPorKiloAdi = pesoAdi * costoKilo;
-    double subtotalPorDocenaAdi = numDocenasAdi * costoDocenas;
-    double subtotalPlanchadoExpressAdi = piezasPlanchadoAdi * costoPlanchado;
-    double subtotalDelicadosAdi = piezasDelicadasAdi * costoPzDelicada;
-    double subtotalEdredonCobijaAdi =
-      numEdredonesCobijasAdi * costoEdredonesCobijas;
-
-    return (
-      subtotalPorKiloAdi +
-      subtotalPorDocenaAdi +
-      subtotalPlanchadoExpressAdi +
-      subtotalDelicadosAdi +
-      subtotalEdredonCobijaAdi
-    );
-  }
-
-  static double calcularDescuento(double subtotal, boolean cupon) {
-    double descuento = 0;
-
-    if (cupon) {
-      descuento = subtotal * 0.10;
+  static double calcularSubtotal(double[] cantidades) {
+    double subtotal = 0;
+    for (int i = 0; i < cantidades.length; i++) {
+      subtotal += cantidades[i] * TARIFAS[i];
     }
-
-    return descuento;
+    return subtotal;
   }
+
+  static double calcularDescuento(double subtotal, boolean tieneCupon) {
+    if (tieneCupon) {
+      return subtotal * TASA_DESCUENTO;
+    }
+    return 0;
+  }
+
+  static double calcularIva(double subtotal, double descuento) {
+    double subtotalConDescuento = subtotal - descuento;
+    return subtotalConDescuento * TASA_IVA;
+  }
+
+  static String calcularFechaEntrega(String fechaRecepcion) {
+    String[] partes = fechaRecepcion.split("/");
+    int dia = Integer.parseInt(partes[0]) + 1;
+    int mes = Integer.parseInt(partes[1]);
+    int anio = Integer.parseInt(partes[2]);
+    if (dia > DIAS_MES[mes - 1]) {
+      dia = 1;
+      mes++;
+      if (mes > 12) {
+        mes = 1;
+        anio++;
+      }
+    }
+    return String.format("%02d/%02d/%04d", dia, mes, anio);
+  }
+
 
   static double calcularIva(double subtotalConDescuento) {
     return subtotalConDescuento * 0.16;
