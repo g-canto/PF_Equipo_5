@@ -577,6 +577,10 @@ public class Proyecto {
     }
     return 0;
   }
+  static double calcularIva(double subtotal, double descuento) {
+    double subtotalConDescuento = subtotal - descuento;
+    return subtotalConDescuento * TASA_IVA;
+  }
 
   static String calcularFechaEntrega(String fechaRecepcion) {
     String[] partes = fechaRecepcion.split("/");
