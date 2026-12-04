@@ -848,31 +848,7 @@ public class Proyecto {
     totalClientes++;
     siguienteFolio++;
     guardarClientes();
-  }
-
- static void mostrarDetalleServicios(double[] cantidades) {
-    for (int i = 0; i < cantidades.length; i++) {
-      if (cantidades[i] > 0) {
-        double importe = cantidades[i] * TARIFAS[i];
-        if (i == 0) {
-          System.out.printf(
-            "- %s (%.2f %s): $%.2f\n",
-            SERVICIOS[i],
-            cantidades[i],
-            UNIDADES[i],
-            importe
-          );
-        } else {
-          System.out.printf(
-            "- %s (%.0f %s): $%.2f\n",
-            SERVICIOS[i],
-            cantidades[i],
-            UNIDADES[i],
-            importe
-          );
-        }
-      }
-    }
+  
   }
  static void agregarServicio(int opcion, double[] cantidades) {
     int pos = opcion - 1;
@@ -958,6 +934,102 @@ public class Proyecto {
     mostrarCatalogoServicios();
     System.out.println("6. Terminar pedido y generar ticket");
     imprimirSeparador('-', 48);
+  }
+  static void registrarCliente() {
+    if (totalClientes >= MAX_CLIENTES) {
+      System.out.println("Capacidad maxima de clientes alcanzada.");
+      return;
+    }
+    System.out.println("\nREGISTRO DE NUEVO CLIENTE");
+    imprimirSeparador('-', 46);
+    String nuevoNombre = leerNombreCliente(
+      "Ingrese Nombre (x para cancelar): "
+    );
+    if (nuevoNombre.equalsIgnoreCase("x")) {
+      System.out.println("Registro cancelado.");
+      return;
+    }
+    String nuevoTelefono = leerTelefonoCliente(
+      "Ingrese Telefono de 10 digitos (0 para cancelar): "
+    );
+    if (nuevoTelefono.equals("0")) {
+      System.out.println("Registro cancelado.");
+      return;
+    }
+    agregarRegistroCliente(nuevoNombre, nuevoTelefono);
+  }
+
+  static int seleccionarCliente() {
+    ordenarPorNombre();
+    System.out.println("\nSELECCIONAR CLIENTE PARA EL PEDIDO");
+    imprimirSeparador('-', 48);
+    for (int i = 0; i < totalClientes; i++) {
+      System.out.printf(
+        "%d. [Folio: %d] %s - Tel: %s\n",
+        (i + 1),
+        folios[i],
+        nombres[i],
+        telefonos[i]
+      );
+    }
+    System.out.println((totalClientes + 1) + ". Cancelar y volver");
+    imprimirSeparador('-', 48);
+
+    int seleccion = leerEnteroEnRango(
+      "Seleccione el numero de cliente: ",
+      1,
+      totalClientes + 1
+    );
+    if (seleccion == totalClientes + 1) {
+      return -1;
+    }
+    return seleccion - 1;
+  }
+
+  static int finalizarPedido(int indice, double[] cantidades) {
+    double subtotal = calcularSubtotal(cantidades);
+    if (subtotal <= 0) {
+      System.out.println("No se agregaron servicios al pedido.");
+      return 3;
+    }
+    String prendas = leerTextoNoVacio("Tipo de prendas (ej. Ropa diaria): ");
+    String fechaRec = leerFecha("Fecha de recepcion (DD/MM/AAAA): ");
+    String fechaEnt = calcularFechaEntrega(fechaRec);
+    String entrega = leerTipoEntrega();
+    String pago = leerFormaPago();
+    boolean tieneCupon = preguntarCupon();
+
+    double descuento = calcularDescuento(subtotal, tieneCupon);
+    double iva = calcularIva(subtotal, descuento);
+    double totalPedido = (subtotal - descuento) + iva;
+
+    mostrarEncabezadoTicket(indice, prendas, entrega, pago, fechaRec, fechaEnt);
+    mostrarDetalleServicios(cantidades);
+    mostrarTotalesTicket(subtotal, descuento, iva, totalPedido, tieneCupon);
+    return confirmarPedido(indice, totalPedido, entrega, pago, fechaEnt);
+  }
+
+  static void gestionarPedido() {
+    if (totalClientes == 0) {
+      System.out.println("Registra al menos un cliente primero.");
+      return;
+    }
+    int indice = seleccionarCliente();
+    if (indice == -1) {
+      return;
+    }
+    double[] cantidades = new double[SERVICIOS.length];
+    boolean terminar = false;
+    while (!terminar) {
+      mostrarMenuPedido(indice);
+      int opcion = leerEnteroEnRango("Seleccione una opcion (1-6): ", 1, 6);
+      if (opcion >= 1 && opcion <= 5) {
+        agregarServicio(opcion, cantidades);
+      } else {
+        int decision = finalizarPedido(indice, cantidades);
+        terminar = (decision != 2);
+      }
+    }
   }
   public static void main(String[] args) {
     int opcionMenu, opcionPedido, opcionConsulta;
