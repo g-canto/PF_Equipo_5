@@ -1031,6 +1031,80 @@ public class Proyecto {
       }
     }
   }
+  static void verCatalogo() {
+    System.out.println("\nCATALOGO DE TARIFAS Y SERVICIOS");
+    imprimirSeparador('-', 48);
+    mostrarCatalogoServicios();
+    imprimirSeparador('-', 48);
+    esperarEnter();
+  }
+
+  static void mostrarResultadoBusqueda(int indice) {
+    if (indice == -1) {
+      System.out.println("No se encontro ningun cliente con ese dato.");
+    } else {
+      mostrarDatosCliente(indice);
+    }
+    esperarEnter();
+  }
+
+  static void consultarPorFolio() {
+    System.out.println("\nCONSULTA POR FOLIO");
+    int folio = leerFolio("Ingrese Folio del Cliente (0 para cancelar): ");
+    if (folio != 0) {
+      mostrarResultadoBusqueda(buscarPorFolio(folio));
+    }
+  }
+
+  static void consultarPorNombre() {
+    System.out.println("\nCONSULTA POR NOMBRE");
+    String nombre = leerNombreCliente(
+      "Ingrese Nombre del Cliente (x para cancelar): "
+    );
+    if (!nombre.equalsIgnoreCase("x")) {
+      mostrarResultadoBusqueda(buscarPorNombre(nombre));
+    }
+  }
+
+  static void consultarPorTelefono() {
+    System.out.println("\nCONSULTA POR TELEFONO");
+    String telefono = leerTelefonoCliente(
+      "Ingrese Telefono de 10 digitos (0 para cancelar): "
+    );
+    if (!telefono.equals("0")) {
+      mostrarResultadoBusqueda(buscarPorTelefono(telefono));
+    }
+  }
+
+  static void gestionarConsulta() {
+    if (totalClientes == 0) {
+      System.out.println("No hay clientes registrados para consultar.");
+      return;
+    }
+    int opcion;
+    do {
+      mostrarMenuConsulta();
+      opcion = leerEnteroEnRango("Seleccione una opcion (1-5): ", 1, 5);
+      switch (opcion) {
+        case 1:
+          consultarPorFolio();
+          break;
+        case 2:
+          consultarPorNombre();
+          break;
+        case 3:
+          consultarPorTelefono();
+          break;
+        case 4:
+          mostrarDirectorioOrdenado();
+          esperarEnter();
+          break;
+        case 5:
+          System.out.println("Regresando al menu principal...");
+          break;
+      }
+    } while (opcion != 5);
+  }
   public static void main(String[] args) {
     int opcionMenu, opcionPedido, opcionConsulta;
     String nombre = "",
